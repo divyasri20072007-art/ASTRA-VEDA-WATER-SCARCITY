@@ -36,5 +36,5 @@ COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
 EXPOSE 8000
 
-# Run FastAPI from /app/backend so relative SQLite DB and app.* imports match local dev
-CMD ["sh", "-c", "cd backend && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Run FastAPI from /app/backend; initialize SQLite from sanitized 26-district seed DB if absent
+CMD ["sh", "-c", "cd backend && if [ -z \"$DATABASE_URL\" ] && [ ! -f aquasentry.db ] && [ -f seed_data/aquasentry_public.db ]; then cp seed_data/aquasentry_public.db aquasentry.db; fi && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -48,6 +48,7 @@ yarn-error.log*
 
 # Databases & local dynamic uploads
 *.db
+!backend/seed_data/aquasentry_public.db
 *.sqlite
 *.sqlite3
 uploads/*
