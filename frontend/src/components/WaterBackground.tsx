@@ -267,21 +267,21 @@ export const WaterBackground: React.FC = () => {
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-colors duration-500"
     >
-      {/* Complete backside water splash background */}
+      {/* Complete backside rural water-scarcity landscape background */}
       <img
         src="/images/user-water-bg.jpg"
         alt=""
-        className={`absolute inset-0 w-full h-full object-cover object-[50%_58%] transition-opacity duration-700 ${
-          isDark ? 'opacity-100 saturate-115' : 'opacity-90 saturate-105'
+        className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
+          isDark ? 'opacity-100 saturate-105' : 'opacity-95 saturate-100'
         }`}
       />
 
-      {/* Balanced translucent ocean overlay for crisp text readability */}
+      {/* Balanced translucent overlay for crisp text readability */}
       <div
         className={`absolute inset-0 ${
           isDark
-            ? 'bg-gradient-to-br from-[#031120]/58 via-[#062138]/46 to-[#042c3e]/54'
-            : 'bg-gradient-to-br from-[#eef7fc]/66 via-[#e4f3fa]/58 to-[#dcf2f7]/62'
+            ? 'bg-gradient-to-br from-[#04101d]/55 via-[#071e30]/42 to-[#0b2330]/50'
+            : 'bg-gradient-to-br from-[#eef5f8]/56 via-[#e6f0f4]/44 to-[#dde9ee]/52'
         }`}
       />
 

@@ -33,15 +33,15 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden flex flex-col text-white">
-      {/* Full-bleed user water splash imagery + 3D canvas waves */}
+      {/* Full-bleed rural water-scarcity landscape background */}
       <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
         <img
           src="/images/user-water-bg.jpg"
           alt=""
-          className="w-full h-full object-cover object-[50%_58%] opacity-100"
+          className="w-full h-full object-cover object-center opacity-100"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#030f1d]/55 via-[#05213a]/38 to-[#043646]/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#03101e]/72 via-transparent to-[#03101e]/35" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#030f1d]/58 via-[#051d30]/42 to-[#0b2330]/48" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#03101e]/78 via-transparent to-[#03101e]/38" />
       </div>
 
       {/* Minimal Top Bar */}

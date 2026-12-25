@@ -48,8 +48,8 @@ export const OfficerLoginPage: React.FC = () => {
   return (
     <div className="relative min-h-screen w-full overflow-hidden flex items-center justify-center p-5 text-white">
       <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
-        <img src="/images/user-water-bg.jpg" alt="" className="w-full h-full object-cover object-[50%_58%] opacity-100" />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#020c18]/60 via-[#051e38]/44 to-[#063142]/50" />
+        <img src="/images/user-water-bg.jpg" alt="" className="w-full h-full object-cover object-center opacity-100" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#020c18]/62 via-[#051d30]/46 to-[#0b2330]/52" />
       </div>
 
       <div className="relative z-10 w-full max-w-md rounded-3xl bg-[#05192d]/85 border border-sky-400/40 backdrop-blur-2xl shadow-2xl p-6 sm:p-8 space-y-5 page-transition">

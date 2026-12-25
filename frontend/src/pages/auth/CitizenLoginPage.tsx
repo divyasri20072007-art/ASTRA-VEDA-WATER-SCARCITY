@@ -96,8 +96,8 @@ export const CitizenLoginPage: React.FC = () => {
   return (
     <div className="relative min-h-screen w-full overflow-hidden flex items-center justify-center p-5 text-white">
       <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none">
-        <img src="/images/user-water-bg.jpg" alt="" className="w-full h-full object-cover object-[50%_58%] opacity-100" />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#03101f]/58 via-[#05233d]/42 to-[#063a47]/48" />
+        <img src="/images/user-water-bg.jpg" alt="" className="w-full h-full object-cover object-center opacity-100" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#03101f]/60 via-[#051e30]/44 to-[#0b2330]/50" />
       </div>
 
       <div className="relative z-10 w-full max-w-md rounded-3xl bg-[#061c30]/82 border border-cyan-400/35 backdrop-blur-2xl shadow-2xl p-6 sm:p-8 space-y-5 page-transition">

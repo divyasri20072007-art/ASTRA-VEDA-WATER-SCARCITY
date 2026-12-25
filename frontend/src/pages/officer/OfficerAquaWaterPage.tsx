@@ -37,55 +37,82 @@ function buildScarcitySolutions(daysUntil: number, rain7d: number | null, sm30: 
   return list;
 }
 
-function evaluateWaterScarcity(forecast: any) {
+function evaluateWaterScarcity(forecast: any, rain30d: number | null) {
   if (!forecast || !forecast.baseline) return null;
   const dist = forecast.district || 'Selected District';
   const fill = forecast.baseline.combined_fill_pct as number | null;
   const rain7d = forecast.baseline.forecast_rain_7d_mm as number | null;
   const sm30 = forecast.baseline.soil_moisture_30cm_pct as number | null;
-  const series = (forecast.projection_30d || []) as Array<{ day: number; projected_fill_pct: number | null }>;
+  const series = (forecast.projection_30d || []) as Array<{
+    day: number;
+    projected_fill_pct: number | null;
+    expected_rain_mm: number | null;
+  }>;
 
+  // Next 3–4 day rainfall window (Open-Meteo real daily forecast)
+  const first4 = series.slice(0, 4);
+  const rain4dRaw = first4.reduce((acc, p) => acc + (p.expected_rain_mm ?? 0), 0);
+  const rain4d = first4.length > 0 ? Number(rain4dRaw.toFixed(1)) : rain7d;
+  const day4Fill = series.length >= 4 ? series[3]?.projected_fill_pct : series[series.length - 1]?.projected_fill_pct ?? fill;
+
+  const rainCtxParts = [
+    rain4d != null ? `${rain4d} mm rain forecast over the next 3–4 days` : null,
+    rain30d != null ? `${rain30d} mm observed in the past 30 days` : null,
+    sm30 != null ? `30 cm soil moisture is ${sm30}%` : null,
+  ].filter(Boolean);
+  const rainCtx = rainCtxParts.join('; ');
+
+  // Even if storage % is unavailable, give an honest rainfall-based 3–4 day assessment
   if (fill === null || fill === undefined) {
+    const veryDry = (rain4d != null && rain4d < 2) && (rain30d != null && rain30d < 25);
     return {
-      status: 'unavailable' as const,
-      headline: `Water scarcity forecast unavailable due to insufficient verified storage data for ${dist}.`,
-      reason: `No valid reservoir storage capacity record is available for ${dist}${rain7d != null ? ` (next 7-day forecast rainfall: ${rain7d} mm)` : ''}.`,
-      solutions: [] as string[],
+      status: veryDry ? ('scarcity' as const) : ('unavailable' as const),
+      headline: veryDry
+        ? `Water scarcity watch in the next 3–4 days (rainfall-based) in ${dist} District.`
+        : `No immediate rainfall-driven scarcity signal in the next 3–4 days in ${dist} District.`,
+      reason: `Verified surface storage % is unavailable for ${dist}. Assessment uses rainfall data only${rainCtx ? `: ${rainCtx}.` : '.'}`,
+      solutions: veryDry ? buildScarcitySolutions(4, rain4d ?? rain7d, sm30) : ([] as string[]),
     };
   }
 
-  const extraCtx = [
-    rain7d != null ? `${rain7d} mm rainfall expected in the next 7 days` : null,
-    sm30 != null ? `30 cm root-zone soil moisture is ${sm30}%` : null,
-  ]
-    .filter(Boolean)
-    .join('; ');
-
+  // Immediate scarcity (<30% storage today)
   if (fill < SCARCITY_THRESHOLD_PCT) {
-    const day30 = series.length > 0 ? series[series.length - 1]?.projected_fill_pct : null;
     return {
       status: 'scarcity' as const,
-      headline: `Water scarcity is predicted immediately (within 1 day) in ${dist} District.`,
-      reason: `Current surface storage is already at ${fill}%, which is below the ${SCARCITY_THRESHOLD_PCT}% critical stress threshold${day30 != null ? ` (projected ${day30}% by Day 30)` : ''}${extraCtx ? `. ${extraCtx}.` : '.'}`,
-      solutions: buildScarcitySolutions(1, rain7d, sm30),
+      headline: `Water scarcity is predicted within 1–2 days in ${dist} District.`,
+      reason: `Surface storage is already at ${fill}% (below the ${SCARCITY_THRESHOLD_PCT}% critical threshold)${day4Fill != null ? `, projected ${day4Fill}% by Day 4` : ''}${rainCtx ? `. Based on rainfall data: ${rainCtx}.` : '.'}`,
+      solutions: buildScarcitySolutions(2, rain4d ?? rain7d, sm30),
     };
   }
 
-  const breach = series.find((p) => p.projected_fill_pct !== null && p.projected_fill_pct < SCARCITY_THRESHOLD_PCT);
-  if (breach) {
+  // Storage crosses below 30% within the next 4 days
+  const earlyBreach = first4.find((p) => p.projected_fill_pct !== null && p.projected_fill_pct < SCARCITY_THRESHOLD_PCT);
+  if (earlyBreach) {
     return {
       status: 'scarcity' as const,
-      headline: `Water scarcity is predicted within ${breach.day} days in ${dist} District.`,
-      reason: `Surface storage is projected to drop from ${fill}% today to ${breach.projected_fill_pct}% on Day ${breach.day} (crossing below the ${SCARCITY_THRESHOLD_PCT}% critical threshold) under conservative dry-season drawdown${extraCtx ? `; ${extraCtx}` : ''}.`,
-      solutions: buildScarcitySolutions(breach.day, rain7d, sm30),
+      headline: `Water scarcity is predicted within ${earlyBreach.day} day(s) in ${dist} District.`,
+      reason: `With limited incoming rain, surface storage is projected to drop from ${fill}% today to ${earlyBreach.projected_fill_pct}% on Day ${earlyBreach.day} (below ${SCARCITY_THRESHOLD_PCT}%)${rainCtx ? `. Rainfall data: ${rainCtx}.` : '.'}`,
+      solutions: buildScarcitySolutions(earlyBreach.day, rain4d ?? rain7d, sm30),
     };
   }
 
-  const day30 = series.length > 0 ? series[series.length - 1]?.projected_fill_pct : null;
+  // Rainfall-driven 3–4 day scarcity watch (low recent rain + dry forecast + moderate/low storage or dry soil)
+  const dryForecast = rain4d != null && rain4d < 2.0;
+  const dryRecent = rain30d != null && rain30d < 25.0;
+  if (dryForecast && dryRecent && (fill < 55 || (sm30 != null && sm30 < 40))) {
+    return {
+      status: 'scarcity' as const,
+      headline: `Water scarcity risk is predicted within 3–4 days in ${dist} District (low rainfall).`,
+      reason: `Rainfall is very low (${rainCtx}) while surface storage is at ${fill}%${day4Fill != null ? ` (projected ${day4Fill}% on Day 4)` : ''}. Dry conditions may trigger short-term local stress.`,
+      solutions: buildScarcitySolutions(4, rain4d ?? rain7d, sm30),
+    };
+  }
+
+  // Safe over the next 3–4 days
   return {
     status: 'safe' as const,
-    headline: `No water scarcity is predicted within the next 30 days in ${dist} District.`,
-    reason: `Surface storage is currently at ${fill}%${day30 != null ? ` and is projected to remain at ${day30}% by Day 30` : ''} (safely above the ${SCARCITY_THRESHOLD_PCT}% critical threshold)${extraCtx ? `; ${extraCtx}` : ''}.`,
+    headline: `No water scarcity is predicted in the next 3–4 days in ${dist} District.`,
+    reason: `Based on rainfall and storage data: surface storage is ${fill}%${day4Fill != null ? ` (projected ${day4Fill}% on Day 4)` : ''}${rainCtx ? `; ${rainCtx}.` : '.'}`,
     solutions: [] as string[],
   };
 }
@@ -189,7 +216,9 @@ export const OfficerAquaWaterPage: React.FC = () => {
     }
   };
 
-  const scarcity = evaluateWaterScarcity(forecast);
+  const rain30dVal: number | null =
+    data?.metrics?.find((m: any) => m.key === 'rainfall_30d_mm')?.value ?? null;
+  const scarcity = evaluateWaterScarcity(forecast, rain30dVal);
   const visibleMetrics = (data?.metrics || []).filter((m: any) => !REMOVED_METRIC_KEYS.has(m.key));
 
   return (
