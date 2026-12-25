@@ -1,213 +1,211 @@
-# AquaSentry AI 🌊
-### Dual-Mode Water Intelligence, Shortage Prediction and Prevention Platform
-> **Tagline:** *Observe. Predict. Explain. Prevent.*  
-> **Initial Pilot Region:** Srikakulam District, Andhra Pradesh, India (Coastal Northern AP)
+<div align="center">
+
+# 💧 AquaSentry AI
+
+### **Predict · Explain · Prevent · Sustain**
+
+**Integrated Village Water Intelligence and Sustainable Agriculture Platform for Andhra Pradesh, India**
+
+[![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite%20%2B%20TS-0284C7?style=for-the-badge)](https://vitejs.dev/)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI%20%2B%20SQLAlchemy-0D9488?style=for-the-badge)](https://fastapi.tiangolo.com/)
+[![ML](https://img.shields.io/badge/ML-scikit--learn%20Random%20Forest-00C8E8?style=for-the-badge)](https://scikit-learn.org/)
+[![Mobile](https://img.shields.io/badge/Mobile-PWA%20%2B%20Capacitor%20Android-071827?style=for-the-badge)](https://capacitorjs.com/)
+[![Coverage](https://img.shields.io/badge/Coverage-26%20AP%20Districts-18D6C0?style=for-the-badge)](#data-sources--synchronisation)
+
+</div>
 
 ---
 
-## 🏆 Executive Summary
+## Overview
 
-**AquaSentry AI** is a rural water intelligence and shortage prevention platform designed specifically for district collectors, Gram Panchayat water secretaries, and rural engineering departments.
+**AquaSentry AI** is a full-stack, data-grounded rural water intelligence and sustainable agriculture platform covering **26 Andhra Pradesh districts**. Built with strict scientific honesty, every displayed value carries an explicit provenance label (`Measured`, `Official estimate`, `Model estimate`, or `Unavailable`) and distinguishes district/grid data from village-level readings.
 
-Unlike conventional dashboards that create fake AI summaries or hallucinate groundwater levels from surface photos, AquaSentry AI operates on **strict scientific honesty and dual-mode decoupling**:
-- **AquaVision (Mode 1)**: Inspects physical surface water structures (storage tanks, open wells, village ponds) using transparent computer vision and calibration geometry. It **never claims to calculate underground aquifer depth from an ordinary photograph**.
-- **AquaPredict (Mode 2)**: Computes a multi-day water-balance forecast using live **Open-Meteo** weather APIs (strictly adhering to the 16-day physical forecast horizon), verified **CGWB / India-WRIS** groundwater observations in `m bgl`, and daily demand/supply metrics.
-- **AquaLocate (Mode 3 / Spatial Hydrogeology)**: Analyzes underground groundwater potential for ANY terrain (roads, open land, agricultural fields, forests, hills) using EXIF GPS extraction, interactive map pinning, and a Multi-Criteria Evaluation (MCE) / Analytical Hierarchy Process (AHP) weighted overlay combining lithology (25%), slope (20%), drainage proximity (15%), soil permeability (15%), rainfall (15%), and land cover infiltration (10%). Integrates verified field well observations with deduplicated CSV batch import.
-- **AquaExplain**: Synthesizes insights when visual, forecast, and hydrogeological data streams exist, clearly identifying **corroboration** or **divergence** without forcing unrelated metrics into a synthetic black-box score.
-- **AquaAction**: Recommends ROI-ranked, budget-constrained interventions using knapsack optimization.
+The platform separates everyday citizens and government officers into **two dedicated, backend-enforced role-based portals** — never mixing technical analytics with farmer-facing simplicity.
 
 ---
 
-## 🏛 Architecture Diagram
+## Key Features
 
-```mermaid
-flowchart TD
-    subgraph UI["Unified Glassmorphic UI (React 18 + Vite 6 + Tailwind v4)"]
-        Nav["Global Village Selector & Light/Dark Theme Controller"]
-        VBg["Underwater Animated Canvas (Waves + Caustics + Bubbles)"]
-        P1["AquaVision Studio (Drag & Drop, Region Segmentation, Multi-Date)"]
-        P2["AquaPredict Engine (14/21-Day Horizons, Weather, Water Balance)"]
-        P7["AquaLocate GIS (EXIF GPS Extraction, AHP Potential Grid, Field Wells)"]
-        P3["AquaExplain Panel (Corroboration vs Divergence Matrix)"]
-        P4["AquaAction Planner (Knapsack Budget Optimizer)"]
-        P5["Groundwater Station (Inverted m bgl, CGWB CSV Importer)"]
-        P6["GIS Map (Dark Matter Leaflet Markers & Risk Heatmap)"]
-    end
+### 1. Citizen Portal *(Exact 6 Pages — Bilingual English & తెలుగు)*
+| Page | Purpose |
+| :--- | :--- |
+| **Dashboard** | Clean village water status, alerts, and freshness indicators |
+| **AquaAgri** | Water-smart crop planner — enter a village to see water availability, recommended crops, and clear reasons why |
+| **Water & Groundwater** | Plain-language **Underground Water** well-tube gauge (in **feet & meters**) + **Water Available in Your Area (%)** tank/reservoir meter, **Listen / వినండి** button, and **Simple View (No Graphs)** vs **Show Graphs** toggle |
+| **Complaints** | Submit complaints with optional Camera/GPS & **offline draft saving**, track unique Ticket IDs, and confirm *"Has your problem been solved?"* |
+| **Telugu Assistant** | Grounded Telugu & English Q&A for crops, groundwater, irrigation, and complaints |
+| **Login & Profile** | Citizen sign-in/registration, default village, language, alerts, and mobile backend URL configuration |
 
-    subgraph Backend["FastAPI High-Performance Engine (Python 3.12)"]
-        API["FastAPI REST Endpoints (/api/*)"]
-        VisionMod["OpenCV HSV & Texture Water Segmentation Engine"]
-        PredictMod["Water-Balance Trend & Heuristic Risk Scorer (0-100)"]
-        LocateMod["Hydrogeological AHP Engine & Spatial GeoJSON Generator"]
-        ExplainMod["Cross-Modal Intelligence Synthesizer"]
-        ActionMod["Constrained Knapsack Intervention Optimizer"]
-    end
-
-    subgraph Sources["Verified Environmental Data Integrations"]
-        OM["Open-Meteo Forecast & Historical Archive API (16-Day Ceiling)"]
-        NASA["NASA POWER Solar & Evapotranspiration Fallback API"]
-        CGWB["Central Ground Water Board & India-WRIS (m bgl Datasets)"]
-        DB[(SQLite / PostgreSQL 15 Relational Tables with Provenance)]
-    end
-
-    P1 -->|Image Upload & Geometry| VisionMod
-    P2 -->|Forecast Horizon Request| PredictMod
-    P7 -->|EXIF GPS / Pin Coordinates| LocateMod
-    PredictMod --> OM
-    PredictMod --> NASA
-    PredictMod --> CGWB
-    PredictMod --> DB
-    LocateMod --> DB
-    VisionMod --> API
-    PredictMod --> API
-    LocateMod --> API
-    API --> ExplainMod
-    API --> ActionMod
-    API --> DB
-```
+### 2. Officer Portal *(Exact 7 Pages — Role-Verified Access)*
+| Page | Purpose |
+| :--- | :--- |
+| **Dashboard** | **Water Availability (%)** KPI bar, total complaints, latest groundwater depth, quick module links & cross-module intelligence |
+| **AquaWater** | **3–4 Day Rainfall-Based Scarcity Outlook** with actionable mitigation solutions, reservoirs, conservation structures, irrigation projects, disaster feed, **AquaPredict**, and **Synchronise** button |
+| **AquaGround** | **Groundwater Availability Prediction**, trained Random Forest risk screening, interactive **593-well CGWB Leaflet map**, **AquaLocate** click-anywhere GIS potential grid, and **Synchronise** button |
+| **AquaAgri** | Separate crop suitability plans for **all 26 AP districts**, root-zone soil moisture, APMC market prices, irrigation coverage, NDVI & ET context |
+| **Complaint Management** | **Public Accountability & Anti-Neglect Monitor**, SLA overdue flags (`24h/48h/72h/120h`), hotspot detection, one-click Official Escalation Brief, action submission with photo evidence |
+| **Data Management** | Dataset inventory, 26-district coverage matrix, sync run history, revalidation, WebSocket `/ws/sync` live indicator |
+| **Settings / Admin** | Securely provision authorized Officer/Citizen accounts, manage system settings, and view platform documentation |
 
 ---
 
-## ⚡ 1-Click Launch (Instant Demo)
+## Proof-Backed Complaint Accountability
 
-### Method A: Windows Batch Launcher (Recommended)
-Double-click `run_aquasentry.bat` or run:
-```cmd
-run_aquasentry.bat
-```
-*This automatically seeds the database, starts the FastAPI backend on port 8000, and launches Vite on port 5173.*
+Unlike paper or verbal offline complaints that can be lost or closed without fixing the issue:
+- Every submission receives a **unique Ticket ID** and timestamped DB record.
+- **No silent auto-closing:** The backend explicitly blocks officers from marking complaints `Resolved` directly (`HTTP 400`). Officers submit action taken (+ optional after-photo), moving status to **`Awaiting Citizen Confirmation`**.
+- **Only the citizen** clicking *"Yes, problem solved"* closes the ticket; clicking *"No"* automatically sets status to **`Reopened`**.
+- Automatic SLA aging flags unresolved complaints as **`OVERDUE`** and logs supervisor escalations in an immutable `complaint_status_history` audit trail.
 
-### Method B: PowerShell Launcher
+*(Note: The app cannot physically force a department to act — it eliminates the loss, silence, and false-closure gaps that delay offline resolutions.)*
+
+---
+
+## AI, Models & Formulas *(Transparent & Verified)*
+
+| Module | Method | Actual Implementation | Verified Metrics / Status |
+| :--- | :--- | :--- | :--- |
+| **AquaGround** *(Depth & Risk)* | **Real scikit-learn ML** (`gw_models.pkl`, 3.35 MB) | `RandomForestRegressor` (200 trees, `max_depth=8`) + `RandomForestClassifier` (`balanced`, 200 trees, `max_depth=7`) trained on `593` CGWB Jan 2026 wells & 18 real predictors | **5-Fold CV:** Regressor MAE **`2.823 m`**, R² **`0.139`** · Classifier (`≥8 m`) Accuracy **`83.6%`**, Weighted F1 **`0.844`**, Positive-class F1 **`0.26`** |
+| **AquaLocate** *(Map Grid)* | GIS Spatial Formula | MCE / AHP weighted overlay + IDW interpolation from real CGWB wells (`45 km`) | Heuristic `0–100` screening score *(not ML)* |
+| **AquaWater** *(Scarcity Outlook)* | Rule-based Projection | Combined reservoir + MI tank fill % with `-0.35%/day` conservative drawdown + Open-Meteo daily rain proxy (`3–4 day` outlook) | Scenario estimate *(not ML)* |
+| **AquaAgri** *(Crop Ranking)* | Weighted Agronomic Formula | Continuous 6-factor score (`12–97`): soil moisture (`32 pts`), groundwater + canal (`24 pts`), ET/PET (`16 pts`), rainfall (`12 pts`), soil pH/clay (`10 pts`), NDVI (`6 pts`) | Domain suitability score *(unique across 26/26 AP districts; not ML)* |
+
+**Honest Limitation:** The Random Forest model is trained on a single-season CGWB snapshot (`Jan 2026`, `n=593` where `534` wells are `<8 m`), so it is strictly labeled `Model estimate` for spatial screening — always verify with local field tests before drilling.  
+Retrain anytime: `python scripts/train_phase3_models.py` · Metrics saved at `backend/app/ml_models/metrics.json` and served live at `GET /api/v3/ai/model-status`.
+
+---
+
+## Security & Role-Based Access Control (RBAC)
+
+- **Strict Server-Side Enforcement (`ENFORCE_RBAC=true` by default)** in `backend/app/api/portal/auth.py`.
+- **PBKDF2-SHA256** salted password hashing (`120,000` iterations) + **HMAC-SHA256** signed session tokens with unique `jti`.
+- **Cross-Portal Blocking (`expected_role`):** Citizens are blocked from Officer Login (`HTTP 403`) and officer-only APIs (`401`/`403`); self-registration as Officer is blocked without a server invite code.
+- **Immediate Logout Revocation:** `POST /api/auth/logout` stores token `jti` in `revoked_tokens` table.
+- **Frontend Route Guards:** Post-login portal switcher is removed; `ProtectedRoute` enforces strict URL isolation.
+- **Verified:** `13/13` checks passing in `backend/scripts/test_role_auth.py`.
+
+---
+
+## Data Sources & Synchronisation
+
+- **Database snapshot included for deployment:** `backend/seed_data/aquasentry_public.db` (`16.07 MB`, sanitized — **`0` personal users, `0` complaints**, **`23` data tables**, **`55,223` real rows**, **`26` AP districts**, **`593` CGWB wells**).
+- **Live API Synchronisation (Verified `SYNC_SUCCESS`):**
+  - **[Open-Meteo](https://open-meteo.com/)** — 7-day district weather forecasts
+  - **[GDACS](https://www.gdacs.org/)** — India flood, cyclone & drought alerts
+- **Official Static / Periodic Sources:**
+  - **AP Govt:** [APWRIMS](https://apwrims.ap.gov.in/), [AP Finance](https://apfinance.gov.in/), [AP WRD](https://irrigationap.cgg.gov.in/)
+  - **Govt of India:** [CGWB](https://cgwb.gov.in/), [IMD](https://mausam.imd.gov.in/), [India-WRIS](https://indiawris.gov.in/), [ISRO Bhuvan](https://bhuvan.nrsc.gov.in/), [Census 2011](https://censusindia.gov.in/), [Agmarknet](https://agmarknet.gov.in/), [data.gov.in](https://data.gov.in/), [LGD](https://lgdirectory.gov.in/)
+  - **Scientific / Satellite:** [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/) (Copernicus DEM, MOD16A3GF ET, MOD13Q1 NDVI, Annual LULC), [ISRIC SoilGrids 2.0](https://soilgrids.org/), [NASA POWER](https://power.larc.nasa.gov/), [NOAA NCEI](https://www.ncei.noaa.gov/), [HydroSHEDS](https://www.hydrosheds.org/), [Macrostrat](https://macrostrat.org/), [GEM](https://www.globalquakemodel.org/), [HDX GLIDE](https://data.humdata.org/)
+
+*(Raw geospatial rasters `>1.4 GB` are excluded from Git via `.gitignore`; processed summaries and `datasets_01_30_catalog.json` are included.)*
+
+---
+
+## PWA, Voice Guidance & Android Mobile App
+
+- **Progressive Web App (PWA):** `manifest.webmanifest`, static-shell-only `sw.js` (never caches live `/api`, `/uploads`, or `/ws`), install prompt & browser guide modal, and safe update banner.
+- **Multilingual Voice Guidance (English & తెలుగు):** Modular `VoiceProvider` using browser `speechSynthesis` (ON/OFF, Mute, Replay, cancels overlap). **Never speaks Telugu with an English voice** — displays a bilingual text fallback notice if no `te-IN` voice pack is installed on the device.
+- **Capacitor 6 Android Project (`frontend/android/`):** Package ID `in.gov.ap.aquasentry` with 7 native plugins (`camera`, `geolocation`, `network`, `local-notifications`, `status-bar`, `splash-screen`, `app`), offline complaint drafts queue, branded icons & splash screens, and runtime server URL switcher. *(Build `app-debug.apk` via Android Studio or JDK 17 + Android SDK: `.\gradlew.bat assembleDebug`.)*
+
+---
+
+## Tech Stack
+
+- **Frontend:** React 18, TypeScript, Vite 6, Tailwind CSS 4, Recharts, Leaflet / React-Leaflet, Lucide Icons
+- **Backend:** FastAPI, Uvicorn, SQLAlchemy, Pydantic, SQLite (local/free deploy) / PostgreSQL + PostGIS (production target)
+- **Data & ML:** Python 3.12, Pandas, NumPy, scikit-learn, Pillow, OpenCV
+- **Mobile & Deploy:** Capacitor 6 Android, PWA Service Worker, Multi-stage Docker (`Dockerfile`), Render Blueprint (`render.yaml`)
+
+---
+
+## Quick Start (Local Development — Windows PowerShell)
+
 ```powershell
-.\run_aquasentry.ps1
-```
-
-### Method C: Manual Startup
-```powershell
-# 1. Start Backend
+# Terminal 1 — FastAPI Backend
 cd backend
-.\.venv\Scripts\Activate.ps1
-python -m uvicorn app.main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
-# 2. In a second terminal, start Frontend
+# Terminal 2 — React + Vite Frontend
 cd frontend
-npm run dev
+npm.cmd run dev -- --port 5173 --host 127.0.0.1
 ```
 
-- **Frontend Application:** [http://localhost:5173](http://localhost:5173)
-- **Interactive Swagger API Documentation:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- **Service Health Check:** [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
+- **App:** `http://127.0.0.1:5173`
+- **API Docs:** `http://127.0.0.1:8000/docs`
+- **Model Metrics:** `http://127.0.0.1:8000/api/v3/ai/model-status`
 
----
-
-## 🎯 3-Minute Hackathon Demo Script (For Judges)
-
-### Minute 1: The Core Problem & Dual-Mode Philosophy
-1. Open [http://localhost:5173](http://localhost:5173) in your browser.
-2. Toggle the **Dark / Light mode** switch in the top bar to showcase the deep ocean palette (`#071827`, `#00C8E8`, `#18D6C0`) and the animated water particle/wave canvas.
-3. State to the judges:
-   > *"Most water tech solutions either make false claims—like estimating underground aquifer levels from an ordinary well photo—or rely on static spreadsheets. AquaSentry AI decouples surface visual observation from groundwater/weather balance modeling, guaranteeing 100% scientific integrity."*
-
-### Minute 2: AquaVision & Calibration Honesty
-1. Navigate to **AquaVision** (`/vision`).
-2. Drag and drop any image from `data/sample_images/water_tank_sample.png`.
-3. Check **Use Tank Calibration** and enter height = 4.0m, diameter = 4.0m.
-4. Click **Run AquaVision Analysis**:
-   - Note the OpenCV HSV water region overlay.
-   - Note the calculated visible coverage percentage and estimated volume.
-   - Highlight the **Confidence Level** and **Honest Limitations Badge**: clearly states that surface water coverage does not measure underground reserves or prove a village-wide shortage.
-5. Click **Compare Observations** to display multi-date visual progression.
-
-### Minute 2.5: AquaLocate Underground Potential Detection
-1. Navigate to **AquaLocate** (`/locate`) via the top bar or sidebar.
-2. Drag and drop any landscape photograph (roads, open land, agricultural fields, rocky landscapes, or village surroundings) or click **Select Sample Image**.
-3. Observe the automated **EXIF GPS Detection**:
-   - If the image contains geotags, latitude and longitude are extracted and locked automatically.
-   - If GPS is absent, the system prompts the user to pinpoint the location on the interactive dark Leaflet map or enter coordinates (strictly adhering to scientific integrity—never guessing location).
-4. Choose the survey radius (**1 km²**, **2 km²**, or **5 km²**) and primary landscape context.
-5. Click **Run AquaLocate Analysis**:
-   - Inspect the interactive **2D Groundwater Potential Heatmap** rendered as calculated GeoJSON spatial grid cells.
-   - Adjust the **Tile Opacity Slider** to inspect real satellite/OpenStreetMap road and topographical layers beneath.
-   - Note the **Color Legend**: Dark Blue (Very High $\ge 78$), Light Blue (High $65-77$), Green (Moderate $50-64$), Yellow (Low $35-49$), Red (Very Low $< 35$).
-   - Click individual grid cells to inspect specific contributing AHP factor scores (Lithology, Slope, Drainage Proximity, Soil Permeability, Rainfall, Land Cover).
-   - View nearby **Verified CGWB Field Wells** plotted with direct `m bgl` depth measurements.
-   - Demonstrate the **CSV Batch Well Importer** with real-time deduplication and instant map synchronization.
-
-### Minute 3: AquaPredict, AquaExplain & AquaAction
-1. Navigate to **Demo Scenarios** in the top bar or sidebar. Select **Scenario B: Drought & High Deficit**.
-   - Note the prominent amber disclaimer: `SIMULATED DEMONSTRATION DATA – NOT A REAL OBSERVATION`.
-2. Go to **Dashboard** (`/dashboard`):
-   - Watch the animated storage gauge and count-up numbers.
-   - View live Open-Meteo weather integration for Srikakulam with 16-day forecast limits.
-   - View the GIS Leaflet village risk map.
-3. Go to **AquaExplain** (`/intelligence`):
-   - Show how the platform cross-corroborates Stream 1 (Visual Surface Water), Stream 2 (Hydro-Meteorological Balance), and Stream 3 (Hydrogeological Groundwater Potential) in one unified synthesis without misleading data blurring.
-4. Go to **AquaAction** (`/actions`):
-   - Set available Gram Panchayat budget to **₹40,000**.
-   - Watch the knapsack optimizer select top ROI interventions (borewell leak repairs, scheduled rationing, recharge pits) within exact budget constraints.
-
----
-
-## 🔬 Scientific Honesty & Data Governance Rules
-
-1. **No Ground Water Estimation from Photos Alone**: An image of an open well surface or landscape photograph cannot calculate underground aquifer depth directly. AquaVision measures surface coverage with known geometry; AquaLocate extracts geotags to anchor a multi-criteria spatial hydrogeological evaluation.
-2. **Forecast Horizon Integrity**: Open-Meteo physical weather forecasts terminate at 16 days. For 21-day projections, Days 17–21 are explicitly labeled as **Assumption Scenarios** based on historical seasonal averages.
-3. **No Invented Groundwater Observations**: If no CGWB or manual tape observation exists for a village, the system outputs `NO_VERIFIED_OBSERVATION` rather than fabricating numbers.
-4. **Transparent Risk Scoring**: Shortage risk (0–100) is a weighted deterministic water-balance heuristic, not an unexplainable black-box ML hallucination.
-5. **Spatial Multi-Criteria AHP Grounding**: AquaLocate calculates underground potential using Analytical Hierarchy Process (AHP) weighted overlay across 6 geological & hydrological factors:
-   - **Lithology / Geology (25%)**: Alluvial sand > Khondalite/Charnockite gneiss > Granite gneiss.
-   - **Slope / Geomorphology (20%)**: Flat valley fills / gentle plains promote recharge over steep rocky hills.
-   - **Drainage Proximity (15%)**: Buffer zones adjacent to Nagavali and Vamsadhara rivers/streams.
-   - **Soil Permeability (15%)**: Sandy loam & red sandy soils vs impervious clays.
-   - **Annual Rainfall (15%)**: Historical monsoon precipitation isohyets (1000–1200 mm/yr).
-   - **Land Cover Infiltration (10%)**: Vegetated cropland & agroforestry vs compacted settlements.
-6. **Simulation Labelling**: Any demonstration scenario is prominently stamped across every screen with **`SIMULATED DEMONSTRATION DATA – NOT A REAL OBSERVATION`**.
-
----
-
-## 🗺 AquaLocate REST API Reference
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/aqualocate/analyze` | Multipart upload with image, coordinates, survey size & landscape. Extracts EXIF, computes AHP grid, and finds nearby verified wells. |
-| `GET` | `/api/aqualocate/result/{analysis_id}` | Returns complete analysis summary, GWP score, primary zone, high-potential area %, and verified wells. |
-| `GET` | `/api/aqualocate/map/{analysis_id}` | Returns RFC 7946 GeoJSON FeatureCollection with spatial polygon cells, GWP scores, categories, and bounding box. |
-| `GET` | `/api/aqualocate/explain/{analysis_id}` | Detailed hydrogeological explanation with AHP factor breakdown and scientific limitations. |
-| `POST` | `/api/aqualocate/groundwater-observation` | Records a new verified field well measurement (`well_id`, `latitude`, `longitude`, `depth_m_bgl`, `date`, `source`). |
-| `POST` | `/api/aqualocate/import-observations` | Batch imports verified well observations from CSV with deduplication against existing records. |
-| `GET` | `/api/aqualocate/analyses` | Lists recent groundwater potential analyses. |
-
----
-
-## 📊 Srikakulam Pilot Coverage
-
-| Village | Mandal | Lat / Lon | Population | Primary Source |
-| :--- | :--- | :--- | :--- | :--- |
-| **Alikam** | Srikakulam Rural | 18.2949° N, 83.8938° E | 4,250 | OHT & Borewell |
-| **Ponduru** | Ponduru | 18.3582° N, 83.7584° E | 12,600 | Nagavali Infiltration Well |
-| **Gara** | Gara | 18.3180° N, 84.0410° E | 8,900 | Vamsadhara Canal & Wells |
-| **Kalingapatnam** | Gara (Coastal) | 18.3392° N, 84.1264° E | 6,400 | Coastal Aquifer & Tanks |
-| **Ranasthalam** | Ranasthalam | 18.2144° N, 83.6741° E | 15,200 | Deep Borewells & Summer Tank |
-| **Narasannapeta** | Narasannapeta | 18.4194° N, 84.0456° E | 26,100 | River Intakes & Piped Supply |
-
----
-
-## 🛠 Tech Stack Details
-
-- **Backend:** FastAPI, Python 3.12, SQLAlchemy 2.0 ORM, SQLite/PostgreSQL, OpenCV (`opencv-python-headless`), Pillow, NumPy, Pandas, Scikit-learn, httpx.
-- **Frontend:** React 18, Vite 6, TypeScript 5.6, Tailwind CSS v4, Lucide React, Recharts, Leaflet & React-Leaflet.
-- **APIs:** Open-Meteo Weather API, Open-Meteo Archive, NASA POWER.
-- **Design System:** Custom Dark Mode (`#071827`, `#091F35`, `#102B40`, `#00C8E8`, `#18D6C0`), Glassmorphism, Fluid Particle Canvas.
-
----
-
-## 🧪 Verification & Testing
-
-To run the automated verification suite:
+Create an authorized account locally:
 ```powershell
-.\backend\.venv\Scripts\python.exe scripts\verify_backend.py
+cd backend
+.\.venv\Scripts\python.exe scripts\create_portal_user.py --name "Officer Name" --email "officer@example.gov.in" --password "StrongPassword@2026" --role officer
 ```
-**Results:** 100% of API endpoints, database operations, OpenCV vision routines, water-balance equations, and knapsack optimization algorithms pass with zero errors.
 
 ---
-*Developed for National Hackathon Presentation — AquaSentry AI Core Engineering Team*
+
+## Deploy on Render (1 Free Docker Web Service)
+
+1. Push this repo to GitHub and open **Render → New + → Web Service** → select **`Docker`** runtime.
+2. Add these **Environment Variables**:
+   - `APP_ENV` = `production`
+   - `AQUASENTRY_ENFORCE_RBAC` = `true`
+   - `AQUASENTRY_AUTH_SECRET` = *(generate random secret)*
+   - `AQUASENTRY_BOOTSTRAP_OFFICER_EMAIL` = `officer@aquasentry.gov.in`
+   - `AQUASENTRY_BOOTSTRAP_OFFICER_PASSWORD` = *(your strong password)*
+   - `DATABASE_URL` = *(optional PostgreSQL URL for permanent persistence across redeploys)*
+3. Set **Health Check Path** to `/api/health` and click **Deploy web service**.
+4. The container automatically initializes from `backend/seed_data/aquasentry_public.db` (`26` AP districts, `55,223` real rows, zero dashes) and bootstraps the Officer account securely from env vars.
+
+---
+
+## Project Structure
+
+```text
+AquaSentry-AI/
+├── backend/
+│   ├── app/
+│   │   ├── api/portal/       # auth, complaints, datasets, modules
+│   │   ├── api/v2/           # boundaries, aquawater, aquaground, aquaagri, registry
+│   │   ├── api/v3/           # ML risk, crop ranker, water forecast, shared intelligence
+│   │   ├── ml_models/        # gw_models.pkl & metrics.json
+│   │   ├── models/           # SQLAlchemy entities
+│   │   └── services/         # phase2 & phase3 services, scheduler, WebSocket
+│   ├── scripts/              # create_portal_user.py, test_role_auth.py
+│   └── seed_data/            # sanitized aquasentry_public.db (26 AP districts)
+├── frontend/
+│   ├── android/              # Capacitor 6 Android project (in.gov.ap.aquasentry)
+│   ├── public/               # icons, images, manifest.webmanifest, sw.js
+│   └── src/
+│       ├── components/       # Layout, WaterBackground, WaterDropLogo, ProtectedRoute
+│       ├── hooks/            # Portal, Village, Theme, VoiceGuidance
+│       ├── i18n/             # English & Telugu translations + voice scripts
+│       └── pages/            # auth/, citizen/ (6 pages), officer/ (7 pages)
+├── scripts/                  # train_phase3_models.py, audit & ingestion scripts
+├── docs/                     # 10 verified engineering, GIS, API & AI reports
+├── Dockerfile                # Single-URL React + FastAPI production container
+└── render.yaml               # Optional Render two-service Blueprint
+```
+
+---
+
+## Documentation & Reports
+
+- [AI Readiness & Model Evaluation](docs/AI_READINESS_REPORT.md)
+- [Dataset Register](docs/DATASET_REGISTER.md) · [Validation Report](docs/DATASET_VALIDATION_REPORT.md) · [26-District Coverage](docs/DATA_COVERAGE_REPORT.md)
+- [Data Synchronisation Report](docs/DATA_SYNCHRONISATION_REPORT.md) · [GIS Processing Report](docs/GIS_PROCESSING_REPORT.md) · [API Docs](docs/API_DOCUMENTATION.md)
+- [UI Transformation & Role Auth Report](UI_TRANSFORMATION_AND_ROLE_AUTH_REPORT.md)
+- [PWA & Multilingual Voice Report](PWA_AND_MULTILINGUAL_VOICE_REPORT.md)
+- [Android Mobile App Completion Report](ANDROID_MOBILE_APP_COMPLETION_REPORT.md)
+
+---
+
+## Disclaimer & Scientific Honesty
+
+- **AquaSentry AI** distinguishes `Measured`, `Official estimate`, `Model estimate`, and `Unavailable` across all screens.
+- Census 2011 data and erstwhile 13-district agricultural market records are preserved accurately without artificial redistribution.
+- Satellite/grid layers and Random Forest depth screening do **not** replace physical piezometer readings, soil lab tests, or official government engineering approvals.
+
+---
+
+<div align="center">
+  <sub>Built for resilient rural water governance and sustainable agriculture in Andhra Pradesh.</sub>
+</div>
